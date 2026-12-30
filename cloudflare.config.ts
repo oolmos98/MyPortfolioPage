@@ -4,7 +4,7 @@ export default defineConfig({
   worker: {
     name: "omarolmos-portfolio",
     compatibilityDate: "2026-12-30",
-    workersDev: true,
+    workersDev: false,
     previewUrls: true,
     domains: ["www.omarolmos.com", "omarolmos.com"],
     assets: {

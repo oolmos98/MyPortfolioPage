@@ -1,0 +1,468 @@
+---
+---
+
+<dialog class="palette-dialog" id="command-palette" aria-label="Command Palette">
+  <div class="palette-panel">
+    <div class="palette-header">
+      <span class="palette-prompt" aria-hidden="true">
+        &gt;
+      </span>
+      <input
+        type="search"
+        class="palette-input"
+        id="palette-input"
+        placeholder="Jump to a section, toggle theme, or type 'play'..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="palette-close" id="palette-close" aria-label="Close palette">
+        ESC
+      </button>
+    </div>
+
+    <div
+      class="palette-list"
+      id="palette-list"
+      role="listbox"
+      aria-label="Available commands"
+    ></div>
+
+    <div class="palette-footer">
+      <span>↑ ↓ Navigate · ↵ Run</span>
+      <span>Incident Arcade ready</span>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  interface PaletteItem {
+    id: string;
+    group: "Navigate" | "Actions" | "Incident Arcade (Hidden)";
+    label: string;
+    hint: string;
+    keywords: string;
+    highlight?: boolean;
+    run: () => void | Promise<void>;
+  }
+
+  const initPalette = () => {
+    const dialog = document.getElementById("command-palette") as HTMLDialogElement | null;
+    const input = document.getElementById("palette-input") as HTMLInputElement | null;
+    const listEl = document.getElementById("palette-list");
+    const closeBtn = document.getElementById("palette-close");
+
+    if (!dialog || !input || !listEl || !closeBtn) return;
+
+    const closePalette = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    const launchGame = (game: "flappy-pod" | "node-packer" | "pod-sweeper") => {
+      closePalette();
+      window.dispatchEvent(new CustomEvent("portfolio:open-arcade", { detail: { game } }));
+    };
+
+    const jumpTo = (hash: string) => {
+      closePalette();
+      if (window.location.pathname !== "/") {
+        window.location.href = `/${hash}`;
+        return;
+      }
+      const el = document.querySelector(hash);
+      el?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    const items: PaletteItem[] = [
+      {
+        id: "nav-top",
+        group: "Navigate",
+        label: "Overview",
+        hint: "#top",
+        keywords: "home bio hero overview top",
+        run: () => jumpTo("#top"),
+      },
+      {
+        id: "nav-focus",
+        group: "Navigate",
+        label: "Core Focus Areas",
+        hint: "#focus",
+        keywords: "work focus backend openshift rosa aws gitops observability",
+        run: () => jumpTo("#focus"),
+      },
+      {
+        id: "nav-toolbelt",
+        group: "Navigate",
+        label: "Tool Belt & Stack",
+        hint: "#toolbelt",
+        keywords: "stack skills tools java spring kubernetes terraform cloudflare dynatrace",
+        run: () => jumpTo("#toolbelt"),
+      },
+      {
+        id: "nav-contact",
+        group: "Navigate",
+        label: "Contact",
+        hint: "#contact",
+        keywords: "contact email linkedin github",
+        run: () => jumpTo("#contact"),
+      },
+      {
+        id: "act-theme",
+        group: "Actions",
+        label: "Toggle Light / On-Call Dark Mode",
+        hint: "Theme",
+        keywords: "dark light mode theme night shift on-call",
+        run: () => {
+          window.dispatchEvent(new CustomEvent("portfolio:toggle-theme"));
+          closePalette();
+        },
+      },
+      {
+        id: "act-linkedin",
+        group: "Actions",
+        label: "Open LinkedIn Profile",
+        hint: "↗",
+        keywords: "linkedin profile connect social",
+        run: () => {
+          window.open("https://www.linkedin.com/in/oolmos/", "_blank", "noopener,noreferrer");
+          closePalette();
+        },
+      },
+      {
+        id: "act-github",
+        group: "Actions",
+        label: "Open GitHub (@oolmos98)",
+        hint: "↗",
+        keywords: "github repos code oolmos98",
+        run: () => {
+          window.open("https://github.com/oolmos98", "_blank", "noopener,noreferrer");
+          closePalette();
+        },
+      },
+      {
+        id: "act-copy",
+        group: "Actions",
+        label: "Copy Portfolio URL",
+        hint: "Clipboard",
+        keywords: "copy link url share omarolmos.com",
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText("https://www.omarolmos.com");
+          } catch {}
+          closePalette();
+        },
+      },
+      {
+        id: "game-flappy",
+        group: "Incident Arcade (Hidden)",
+        label: "Play Flappy Pod",
+        hint: "Arcade 01",
+        keywords: "play game arcade flappy pod bird oom kubernetes easter egg",
+        highlight: true,
+        run: () => launchGame("flappy-pod"),
+      },
+      {
+        id: "game-packer",
+        group: "Incident Arcade (Hidden)",
+        label: "Play Node Packer",
+        hint: "Arcade 02",
+        keywords: "play game arcade node packer tetris blocks k8s cluster easter egg",
+        highlight: true,
+        run: () => launchGame("node-packer"),
+      },
+      {
+        id: "game-sweeper",
+        group: "Incident Arcade (Hidden)",
+        label: "Play Pod Sweeper",
+        hint: "Arcade 03",
+        keywords: "play game arcade pod sweeper minesweeper crashloop grid easter egg",
+        highlight: true,
+        run: () => launchGame("pod-sweeper"),
+      },
+    ];
+
+    let activeIdx = 0;
+    let filtered: PaletteItem[] = items;
+
+    const renderList = () => {
+      const q = input.value.trim().toLowerCase();
+      filtered = q
+        ? items.filter(
+            (it) =>
+              it.label.toLowerCase().includes(q) ||
+              it.group.toLowerCase().includes(q) ||
+              it.keywords.includes(q),
+          )
+        : items;
+
+      if (activeIdx >= filtered.length) activeIdx = 0;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="palette-empty">No command matches "${q}". Try "play", "theme", or "tool belt".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      let lastGroup = "";
+      filtered.forEach((item, idx) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          const heading = document.createElement("div");
+          heading.className = "palette-group";
+          heading.textContent = item.group;
+          listEl.appendChild(heading);
+        }
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "option";
+        btn.className = `palette-item${item.highlight ? " is-arcade" : ""}${idx === activeIdx ? " is-selected" : ""}`;
+        btn.setAttribute("aria-selected", String(idx === activeIdx));
+        btn.innerHTML = `
+          <span class="palette-item-label">${item.label}</span>
+          <span class="palette-item-hint">${item.hint}</span>
+        `;
+        btn.addEventListener("mouseenter", () => {
+          activeIdx = idx;
+          updateSelected();
+        });
+        btn.addEventListener("click", () => item.run());
+        listEl.appendChild(btn);
+      });
+    };
+
+    const updateSelected = () => {
+      const rows = listEl.querySelectorAll<HTMLButtonElement>(".palette-item");
+      rows.forEach((row, i) => {
+        const selected = i === activeIdx;
+        row.classList.toggle("is-selected", selected);
+        row.setAttribute("aria-selected", String(selected));
+        if (selected) row.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    const openPalette = () => {
+      if (dialog.open) return;
+      input.value = "";
+      activeIdx = 0;
+      renderList();
+      dialog.showModal();
+      input.focus();
+    };
+
+    document.querySelectorAll("[data-open-palette]").forEach((btn) => {
+      if (btn.getAttribute("data-palette-bound") === "true") return;
+      btn.setAttribute("data-palette-bound", "true");
+      btn.addEventListener("click", openPalette);
+    });
+
+    if (dialog.dataset.initialized === "true") return;
+    dialog.dataset.initialized = "true";
+
+    closeBtn.addEventListener("click", closePalette);
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) closePalette();
+    });
+
+    input.addEventListener("input", () => {
+      activeIdx = 0;
+      renderList();
+    });
+
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIdx = (activeIdx + 1) % filtered.length;
+          updateSelected();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length > 0) {
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          updateSelected();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        filtered[activeIdx]?.run();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (dialog.open) closePalette();
+        else openPalette();
+      }
+    });
+  };
+
+  document.addEventListener("astro:page-load", initPalette);
+  initPalette();
+</script>
+
+<style>
+  .palette-dialog {
+    border: none;
+    background: transparent;
+    padding: 72px 16px 16px;
+    margin: 0 auto;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 2000;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .palette-dialog[open] {
+    display: flex;
+  }
+
+  .palette-dialog::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(5px);
+  }
+
+  .palette-panel {
+    width: min(580px, 100%);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-modal);
+    display: flex;
+    flex-direction: column;
+    max-height: min(520px, 78dvh);
+    overflow: hidden;
+  }
+
+  .palette-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .palette-prompt {
+    font: 700 15px var(--mono);
+    color: var(--accent);
+  }
+
+  .palette-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .palette-input::placeholder {
+    color: var(--muted);
+  }
+
+  .palette-close {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font: 500 10.5px var(--mono);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .palette-close:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .palette-list {
+    overflow-y: auto;
+    padding: 8px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .palette-list :global(.palette-group) {
+    padding: 10px 10px 4px;
+    font: 500 10.5px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .palette-list :global(.palette-item) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background 0.1s ease,
+      border-color 0.1s ease;
+  }
+
+  .palette-list :global(.palette-item.is-selected) {
+    background: var(--surface-alt);
+    border-color: var(--line);
+  }
+
+  .palette-list :global(.palette-item.is-arcade.is-selected) {
+    border-color: var(--accent);
+  }
+
+  .palette-list :global(.palette-item-hint) {
+    font: 11px var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .palette-list :global(.palette-item.is-arcade .palette-item-hint) {
+    color: var(--accent);
+  }
+
+  .palette-list :global(.palette-empty) {
+    padding: 32px 16px;
+    text-align: center;
+    font: 13px var(--mono);
+    color: var(--muted);
+  }
+
+  .palette-footer {
+    padding: 10px 16px;
+    border-block-start: 1px solid var(--line);
+    background: var(--canvas);
+    display: flex;
+    justify-content: space-between;
+    font: 11px var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 640px) {
+    .palette-dialog {
+      padding-block-start: max(16px, env(safe-area-inset-top));
+    }
+
+    .palette-footer span:first-child {
+      display: none;
+    }
+  }
+</style>

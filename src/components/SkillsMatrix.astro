@@ -1,27 +1,33 @@
 ---
 interface SkillGroup {
+  id: string;
   label: string;
   skills: string[];
 }
 
 const skillGroups: SkillGroup[] = [
   {
+    id: "services",
     label: "Services & Data",
     skills: ["Java", "Spring Boot", "GraphQL", "REST APIs", "Aurora PostgreSQL", "React"],
   },
   {
+    id: "platform",
     label: "Platform & Runtime",
-    skills: ["AWS", "ROSA (OpenShift)", "Kubernetes", "Argo CD", "Terraform"],
+    skills: ["AWS", "ROSA (OpenShift)", "Kubernetes", "Argo CD", "Terraform", "Cloudflare"],
   },
   {
+    id: "delivery",
     label: "Delivery & Security",
-    skills: ["GitLab CI", "Snyk", "Entra ID / OIDC", "Container Signing"],
+    skills: ["GitLab CI", "GitHub Actions", "Snyk", "Entra ID / OIDC", "Container Signing"],
   },
   {
+    id: "observability",
     label: "Observability & Ops",
     skills: ["Dynatrace", "OpenTelemetry", "Slack", "Jira", "Confluence"],
   },
   {
+    id: "earlier",
     label: "Earlier Stack",
     skills: [
       "SQL Server",
@@ -35,22 +41,128 @@ const skillGroups: SkillGroup[] = [
     ],
   },
 ];
+
+const totalCount = skillGroups.reduce((sum, g) => sum + g.skills.length, 0);
 ---
 
-<div class="skill-groups" aria-label="Technical skills">
-  {skillGroups.map((group) => (
-    <div class="skill-group">
-      <span class="skill-label">{group.label}</span>
-      <div class="skill-list">
-        {group.skills.map((skill) => (
-          <span class="skill-pill">{skill}</span>
-        ))}
+<div class="toolbelt-wrap" data-toolbelt>
+  <div class="toolbelt-filters" role="tablist" aria-label="Filter tool belt by category">
+    <button
+      type="button"
+      role="tab"
+      class="filter-chip is-active"
+      data-filter="all"
+      aria-selected="true"
+    >
+      All <span class="filter-count">{totalCount}</span>
+    </button>
+    {skillGroups.map((group) => (
+      <button
+        type="button"
+        role="tab"
+        class="filter-chip"
+        data-filter={group.id}
+        aria-selected="false"
+      >
+        {group.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="skill-groups" aria-label="Technical tool belt">
+    {skillGroups.map((group) => (
+      <div class="skill-group" data-group-id={group.id}>
+        <div class="skill-group-head">
+          <span class="skill-label">{group.label}</span>
+          <span class="skill-count">{group.skills.length}</span>
+        </div>
+        <div class="skill-list">
+          {group.skills.map((skill) => (
+            <span class="skill-pill">{skill}</span>
+          ))}
+        </div>
       </div>
-    </div>
-  ))}
+    ))}
+  </div>
 </div>
 
+<script>
+  const initToolbelt = () => {
+    document.querySelectorAll<HTMLElement>("[data-toolbelt]").forEach((root) => {
+      if (root.dataset.initialized === "true") return;
+      root.dataset.initialized = "true";
+
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+      const groups = Array.from(root.querySelectorAll<HTMLElement>("[data-group-id]"));
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.filter ?? "all";
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          groups.forEach((g) => {
+            const show = target === "all" || g.dataset.groupId === target;
+            g.hidden = !show;
+          });
+        });
+      });
+    });
+  };
+
+  document.addEventListener("astro:page-load", initToolbelt);
+  initToolbelt();
+</script>
+
 <style>
+  .toolbelt-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .toolbelt-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--muted);
+    font: 500 11.5px var(--mono);
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .filter-chip:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .filter-chip.is-active {
+    background: var(--ink);
+    color: var(--canvas);
+    border-color: var(--ink);
+  }
+
+  .filter-count {
+    opacity: 0.72;
+    font-size: 10.5px;
+  }
+
   .skill-groups {
     display: flex;
     flex-direction: column;
@@ -59,19 +171,34 @@ const skillGroups: SkillGroup[] = [
 
   .skill-group {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 230px 1fr;
     gap: 24px;
     align-items: baseline;
-    padding-block: 20px;
+    padding-block: 18px;
     border-block-end: 1px solid var(--line);
   }
 
+  .skill-group[hidden] {
+    display: none;
+  }
+
+  .skill-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
   .skill-label {
-    display: block;
     font: 500 12px var(--mono);
     color: var(--ink);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+  }
+
+  .skill-count {
+    font: 11px var(--mono);
+    color: var(--muted);
   }
 
   .skill-list {
@@ -81,18 +208,24 @@ const skillGroups: SkillGroup[] = [
   }
 
   .skill-pill {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
-    padding: 4px 9px;
-    font: 11.5px var(--mono);
-    background: var(--surface-subtle);
+    padding: 6px 11px;
+    font: 12.5px var(--mono);
+    background: var(--canvas);
     color: var(--ink);
+    transition: border-color 0.15s ease;
+  }
+
+  .skill-pill:hover {
+    border-color: var(--accent);
   }
 
   @media (max-width: 860px) {
     .skill-group {
-      grid-template-columns: 180px 1fr;
+      grid-template-columns: 185px 1fr;
       gap: 16px;
     }
   }
@@ -105,8 +238,8 @@ const skillGroups: SkillGroup[] = [
     }
 
     .skill-pill {
-      font-size: 11.5px;
-      padding: 4px 8px;
+      font-size: 12px;
+      padding: 5px 10px;
     }
   }
 </style>

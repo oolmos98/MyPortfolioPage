@@ -1,26 +1,108 @@
 :root {
-  /* Tier 1: Core palette & typography (wired to Astro 7 Fonts API) */
-  --ink: #18231f;
-  --ink-prose: #2c3833;
-  --muted: #58635d;
-  --paper: #f2f0e9;
+  color-scheme: light dark;
+
+  /* Raw palette */
+  --canvas-light: #f4f2ec;
+  --canvas-dark: #0e1512;
+  --surface-light: #fbfaf7;
+  --surface-dark: #15201b;
+  --surface-alt-light: #eceae2;
+  --surface-alt-dark: #1d2b24;
+  --ink-light: #18231f;
+  --ink-dark: #eceae2;
+  --muted-light: #55615b;
+  --muted-dark: #97a69e;
+  --accent-light: #3f5900;
+  --accent-dark: #d8f45f;
+  --accent-ink-light: #fbfaf7;
+  --accent-ink-dark: #111a16;
+  --line-light: rgba(24, 35, 31, 0.13);
+  --line-dark: rgba(236, 234, 226, 0.13);
+  --line-strong-light: rgba(24, 35, 31, 0.28);
+  --line-strong-dark: rgba(236, 234, 226, 0.28);
   --acid: #d8f45f;
-  --accent-green: #435c00;
-  --sans: var(--font-dm-sans), system-ui, sans-serif;
-  --mono: var(--font-dm-mono), ui-monospace, monospace;
+  --console-bg: #15201b;
+  --console-surface: #1d2b24;
+  --console-ink: #eceae2;
+  --console-muted: #97a69e;
+  --console-line: rgba(236, 234, 226, 0.14);
 
-  /* Tier 2: Semantic UI tokens */
-  --line: rgba(24, 35, 31, 0.16);
-  --surface-subtle: rgba(24, 35, 31, 0.02);
-  --surface-hover: rgba(24, 35, 31, 0.04);
-  --surface-code-inline: rgba(24, 35, 31, 0.075);
-  --backdrop-scrim: rgba(24, 35, 31, 0.55);
-  --backdrop-scrim-strong: rgba(24, 35, 31, 0.62);
-  --shadow-modal: 0 20px 40px rgba(24, 35, 31, 0.25);
-  --shadow-arcade: 0 24px 48px rgba(24, 35, 31, 0.3);
+  /* Fallbacks for browsers without light-dark() */
+  --canvas: var(--canvas-light);
+  --surface: var(--surface-light);
+  --surface-alt: var(--surface-alt-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --accent: var(--accent-light);
+  --accent-ink: var(--accent-ink-light);
+  --line: var(--line-light);
+  --line-strong: var(--line-strong-light);
+  --shadow-card: 0 1px 2px rgba(24, 35, 31, 0.04);
+  --shadow-modal: 0 24px 56px rgba(10, 16, 13, 0.34);
+  --scrim: rgba(14, 21, 18, 0.62);
 
-  /* Tier 3: Layout & shape tokens */
-  --container-max: 1080px;
-  --wiki-max: 820px;
-  --radius-sm: 2px;
+  /* Typography */
+  --display: var(--font-plus-jakarta), system-ui, sans-serif;
+  --sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* Layout & Radii */
+  --container-max: 1120px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  @media (prefers-color-scheme: dark) {
+    --canvas: var(--canvas-dark);
+    --surface: var(--surface-dark);
+    --surface-alt: var(--surface-alt-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --accent: var(--accent-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --line: var(--line-dark);
+    --line-strong: var(--line-strong-dark);
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --canvas: light-dark(var(--canvas-light), var(--canvas-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: var(--canvas-light);
+  --surface: var(--surface-light);
+  --surface-alt: var(--surface-alt-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --accent: var(--accent-light);
+  --accent-ink: var(--accent-ink-light);
+  --line: var(--line-light);
+  --line-strong: var(--line-strong-light);
+  --shadow-card: 0 1px 2px rgba(24, 35, 31, 0.04);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: var(--canvas-dark);
+  --surface: var(--surface-dark);
+  --surface-alt: var(--surface-alt-dark);
+  --ink: var(--ink-dark);
+  --muted: var(--muted-dark);
+  --accent: var(--accent-dark);
+  --accent-ink: var(--accent-ink-dark);
+  --line: var(--line-dark);
+  --line-strong: var(--line-strong-dark);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
 }

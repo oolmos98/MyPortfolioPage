@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "preview": "astro preview",
     "deploy": "npm run build && cf deploy ./dist",
     "deploy:dry-run": "npm run build && cf deploy ./dist --dry-run",
@@ -23,7 +23,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "cf": "^1.4.0",
-    "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3"

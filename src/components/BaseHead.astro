@@ -5,11 +5,10 @@ import { ClientRouter } from "astro:transitions";
 interface Props {
   title: string;
   description: string;
-  ogType?: "website" | "article";
   noindex?: boolean;
 }
 
-const { title, description, ogType = "website", noindex = false } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
 
 const siteOrigin = Astro.site ?? "https://www.omarolmos.com";
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
@@ -18,6 +17,7 @@ const ogImageUrl = new URL("/og-image.png", siteOrigin).toString();
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
 <meta name="description" content={description} />
 {noindex ? (
   <meta name="robots" content="noindex, nofollow" />
@@ -28,7 +28,7 @@ const ogImageUrl = new URL("/og-image.png", siteOrigin).toString();
 {!noindex && (
   <>
     <!-- Open Graph / Facebook / LinkedIn -->
-    <meta property="og:type" content={ogType} />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Omar Olmos" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
@@ -44,8 +44,25 @@ const ogImageUrl = new URL("/og-image.png", siteOrigin).toString();
   </>
 )}
 
-<Font cssVariable="--font-dm-sans" preload />
-<Font cssVariable="--font-dm-mono" preload />
+<script is:inline>
+  (() => {
+    const applyTheme = () => {
+      try {
+        const stored = localStorage.getItem("theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.dataset.theme = stored;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+      } catch {}
+    };
+    applyTheme();
+    document.addEventListener("astro:after-swap", applyTheme);
+  })();
+</script>
+
+<Font cssVariable="--font-plus-jakarta" preload />
+<Font cssVariable="--font-ibm-plex-mono" preload />
 <ClientRouter />
 <link rel="icon" href="/favicon.svg" />
 <title>{title}</title>

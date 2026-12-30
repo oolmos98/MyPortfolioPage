@@ -10,7 +10,7 @@
 - **Config:** Typed [`cloudflare.config.ts`](../cloudflare.config.ts) with `cf` v1.4+ (`notFoundHandling: "404-page"`, `workersDev: true`, `previewUrls: true`, `observability.enabled` + `traces.enabled`).
 - **Edge Rules:**
   - [`public/_headers`](../public/_headers) — security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and immutable cache headers for `/_astro/*`.
-  - [`public/_redirects`](../public/_redirects) — canonical `https://omarolmos.com/* → https://www.omarolmos.com/:splat 301`.
+  - **Apex → `www` Redirect:** Configured via a Cloudflare Zone Redirect Rule (`omarolmos.com/*` → `https://www.omarolmos.com/*` 301) at cutover (Workers Static Assets `_redirects` supports relative paths only).
 - **CI/CD:** [`.github/workflows/cloudflare.yml`](../.github/workflows/cloudflare.yml) runs `format:check`, `astro check`, `npm run build` (`astro build && pagefind`), `cf deploy ./dist --dry-run`, deploys PR Previews (`cf previews deploy ./dist --preview-name pr-<N>`), and deploys production on `main` (`cf deploy ./dist`).
 
 > **Preview URL visibility:** Workers Preview URLs are public unless protected by Cloudflare Access.

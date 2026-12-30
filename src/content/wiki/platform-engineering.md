@@ -1,7 +1,12 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Platform engineering
 description: AWS, ROSA, Kubernetes, Argo CD GitOps, Aurora PostgreSQL, and operational platform practices.
+order: 2
+featured: true
+featuredOrder: 2
+featuredTitle: "Platform engineering & GitOps"
+featuredSummary: "Structuring multi-AZ AWS foundations, ROSA compute pools, Argo CD drift reconciliation, and clear boundaries between platform and application teams."
+tags: ["AWS", "Kubernetes", "OpenShift", "Aurora PostgreSQL"]
 ---
 
 # Platform engineering

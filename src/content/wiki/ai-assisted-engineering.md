@@ -1,7 +1,8 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: AI-assisted engineering
 description: How I use Claude and Codex on production codebases without introducing regressions.
+order: 6
+tags: ["Claude", "Codex", "Code Review", "Testing"]
 ---
 
 # AI-assisted engineering

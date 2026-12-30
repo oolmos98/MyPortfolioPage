@@ -1,0 +1,26 @@
+:root {
+  /* Tier 1: Core palette & typography (wired to Astro 7 Fonts API) */
+  --ink: #18231f;
+  --ink-prose: #2c3833;
+  --muted: #58635d;
+  --paper: #f2f0e9;
+  --acid: #d8f45f;
+  --accent-green: #435c00;
+  --sans: var(--font-dm-sans), system-ui, sans-serif;
+  --mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  /* Tier 2: Semantic UI tokens */
+  --line: rgba(24, 35, 31, 0.16);
+  --surface-subtle: rgba(24, 35, 31, 0.02);
+  --surface-hover: rgba(24, 35, 31, 0.04);
+  --surface-code-inline: rgba(24, 35, 31, 0.075);
+  --backdrop-scrim: rgba(24, 35, 31, 0.55);
+  --backdrop-scrim-strong: rgba(24, 35, 31, 0.62);
+  --shadow-modal: 0 20px 40px rgba(24, 35, 31, 0.25);
+  --shadow-arcade: 0 24px 48px rgba(24, 35, 31, 0.3);
+
+  /* Tier 3: Layout & shape tokens */
+  --container-max: 1080px;
+  --wiki-max: 820px;
+  --radius-sm: 2px;
+}

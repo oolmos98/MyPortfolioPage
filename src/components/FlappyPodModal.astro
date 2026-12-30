@@ -51,6 +51,11 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const rootStyles = getComputedStyle(document.documentElement);
+    const monoFont = rootStyles.getPropertyValue("--font-dm-mono").trim() || '"DM Mono", monospace';
+    const sansFont =
+      rootStyles.getPropertyValue("--font-dm-sans").trim() || '"DM Sans", sans-serif';
+
     let viewW = 860;
     let viewH = 540;
     const GROUND_H = 36;
@@ -292,7 +297,7 @@
         // Vertical hazard label on obstacles if tall enough
         ctx.save();
         ctx.fillStyle = "rgba(242, 240, 233, 0.75)";
-        ctx.font = '500 10.5px "DM Mono", monospace';
+        ctx.font = `500 10.5px ${monoFont}`;
         if (p.gapY > 64) {
           ctx.translate(p.x + p.w / 2 + 4, p.gapY - 20);
           ctx.rotate(-Math.PI / 2);
@@ -302,7 +307,7 @@
 
         ctx.save();
         ctx.fillStyle = "rgba(242, 240, 233, 0.75)";
-        ctx.font = '500 10.5px "DM Mono", monospace';
+        ctx.font = `500 10.5px ${monoFont}`;
         if (botH > 64) {
           ctx.translate(p.x + p.w / 2 + 4, botY + botH - 12);
           ctx.rotate(-Math.PI / 2);
@@ -365,7 +370,7 @@
       }
 
       ctx.fillStyle = "rgba(242, 240, 233, 0.82)";
-      ctx.font = '400 11px "DM Mono", monospace';
+      ctx.font = `400 11px ${monoFont}`;
       const statusText =
         state === "GAMEOVER"
           ? `STATUS: CRASHLOOP (${lastCrashReason})`
@@ -391,16 +396,16 @@
         ctx.strokeRect(bx, by, boxW, boxH);
 
         ctx.fillStyle = "#d8f45f";
-        ctx.font = '500 11px "DM Mono", monospace';
+        ctx.font = `500 11px ${monoFont}`;
         ctx.textAlign = "center";
         ctx.fillText("OPENSHIFT POD SCHEDULER", viewW / 2, by + 30);
 
         ctx.fillStyle = "#f2f0e9";
-        ctx.font = '700 19px "DM Sans", sans-serif';
+        ctx.font = `700 19px ${sansFont}`;
         ctx.fillText("Keep the pod in production", viewW / 2, by + 62);
 
         ctx.fillStyle = "rgba(242, 240, 233, 0.78)";
-        ctx.font = '400 11.5px "DM Mono", monospace';
+        ctx.font = `400 11.5px ${monoFont}`;
         ctx.fillText("Press SPACE, Click, or Tap to launch", viewW / 2, by + 94);
         ctx.textAlign = "left";
       } else if (state === "GAMEOVER") {
@@ -415,16 +420,16 @@
         ctx.strokeRect(bx, by, boxW, boxH);
 
         ctx.fillStyle = "#d8f45f";
-        ctx.font = '500 11px "DM Mono", monospace';
+        ctx.font = `500 11px ${monoFont}`;
         ctx.textAlign = "center";
         ctx.fillText(`POD TERMINATED // ${lastCrashReason}`, viewW / 2, by + 30);
 
         ctx.fillStyle = "#f2f0e9";
-        ctx.font = '700 21px "DM Sans", sans-serif';
+        ctx.font = `700 21px ${sansFont}`;
         ctx.fillText(`Requests Routed: ${score}`, viewW / 2, by + 64);
 
         ctx.fillStyle = "rgba(242, 240, 233, 0.78)";
-        ctx.font = '400 12px "DM Mono", monospace';
+        ctx.font = `400 12px ${monoFont}`;
         ctx.fillText(`Best Uptime: ${bestScore}`, viewW / 2, by + 92);
 
         ctx.fillStyle = "#d8f45f";
@@ -503,3 +508,181 @@
   document.addEventListener("astro:page-load", initFlappyPod);
   initFlappyPod();
 </script>
+
+<style>
+  .flappy-dialog {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0 auto;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 2100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flappy-dialog[open] {
+    display: flex;
+  }
+
+  .flappy-dialog::backdrop {
+    background: var(--backdrop-scrim-strong);
+    backdrop-filter: blur(4px);
+  }
+
+  .flappy-panel {
+    width: min(980px, calc(100vw - 48px));
+    height: min(680px, calc(100dvh - 48px));
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    box-shadow: var(--shadow-arcade);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flappy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-block-end: 1px solid var(--line);
+    font: 12px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: rgba(24, 35, 31, 0.025);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .flappy-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .flappy-status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .flappy-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .flappy-hud {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .flappy-hud strong {
+    color: var(--ink);
+  }
+
+  .flappy-close-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font: 11px var(--mono);
+    color: var(--muted);
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .flappy-close-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .flappy-canvas-wrap {
+    padding: 16px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    background: var(--paper);
+  }
+
+  #flappy-canvas {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    display: block;
+  }
+
+  .flappy-footer {
+    padding: 10px 18px;
+    border-block-start: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font: 11px var(--mono);
+    color: var(--muted);
+    background: var(--surface-subtle);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .flappy-dialog {
+      padding: 0;
+    }
+
+    .flappy-panel {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border: none;
+      box-shadow: none;
+    }
+
+    .flappy-header {
+      padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+      font-size: 11px;
+    }
+
+    .flappy-close-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .flappy-canvas-wrap {
+      padding: 0;
+    }
+
+    #flappy-canvas {
+      border: none;
+    }
+
+    .flappy-footer {
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      font-size: 10.5px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+</style>

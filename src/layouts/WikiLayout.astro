@@ -1,96 +1,56 @@
 ---
-import { ClientRouter } from "astro:transitions";
+import BaseHead from "../components/BaseHead.astro";
 import BackToTop from "../components/BackToTop.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import SearchModal from "../components/SearchModal.astro";
 import FlappyPodModal from "../components/FlappyPodModal.astro";
 import "../styles/global.css";
+import "../styles/wiki.css";
 
-const { title, description } = Astro.props.frontmatter ?? Astro.props;
-const headings = Astro.props.headings ?? [];
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
-const wikiArticles = [
-  {
-    slug: "platform-engineering",
-    title: "Platform engineering",
-    href: "/wiki/platform-engineering/",
-  },
-  {
-    slug: "secure-delivery",
-    title: "Secure delivery",
-    href: "/wiki/secure-delivery/",
-  },
-  {
-    slug: "observability-collaboration",
-    title: "Observability and collaboration",
-    href: "/wiki/observability-collaboration/",
-  },
-  {
-    slug: "spring-boot-rosa",
-    title: "Spring Boot on ROSA",
-    href: "/wiki/spring-boot-rosa/",
-  },
-  {
-    slug: "earlier-experience",
-    title: "Earlier experience",
-    href: "/wiki/earlier-experience/",
-  },
-  {
-    slug: "ai-assisted-engineering",
-    title: "AI-assisted engineering",
-    href: "/wiki/ai-assisted-engineering/",
-  },
-  {
-    slug: "principles",
-    title: "Working principles",
-    href: "/wiki/principles/",
-  },
-];
+interface ArticleLink {
+  title: string;
+  href: string;
+}
 
-const currentPath = Astro.url.pathname.replace(/\/$/, "");
-const isIndex = currentPath === "/wiki" || currentPath === "";
-const currentIndex = wikiArticles.findIndex(
-  (art) => currentPath === art.href.replace(/\/$/, "") || currentPath.endsWith(art.slug),
-);
+interface Props {
+  title?: string;
+  description?: string;
+  headings?: Heading[];
+  isIndex?: boolean;
+  prevArticle?: ArticleLink | null;
+  nextArticle?: ArticleLink | null;
+  tags?: string[];
+  readingMinutes?: number;
+  frontmatter?: {
+    title?: string;
+    description?: string;
+  };
+}
 
-const prevArticle = currentIndex > 0 ? wikiArticles[currentIndex - 1] : null;
-const nextArticle =
-  currentIndex >= 0 && currentIndex < wikiArticles.length - 1
-    ? wikiArticles[currentIndex + 1]
-    : null;
-
-const canonicalUrl = new URL(
-  Astro.url.pathname,
-  Astro.site ?? "https://www.omarolmos.com",
-).toString();
-const ogImageUrl = new URL("/og-image.png", Astro.site ?? "https://www.omarolmos.com").toString();
+const props = Astro.props as Props;
+const title = props.title ?? props.frontmatter?.title ?? "Engineering Wiki";
+const description = props.description ?? props.frontmatter?.description ?? "";
+const headings = props.headings ?? [];
+const isIndex = props.isIndex ?? false;
+const prevArticle = props.prevArticle ?? null;
+const nextArticle = props.nextArticle ?? null;
+const tags = props.tags ?? [];
+const readingMinutes = props.readingMinutes;
 ---
 
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-
-    <!-- Open Graph / Facebook / LinkedIn -->
-    <meta property="og:type" content={isIndex ? "website" : "article"} />
-    <meta property="og:site_name" content="Omar Olmos" />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:title" content={`${title} | Omar Olmos`} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImageUrl} />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalUrl} />
-    <meta name="twitter:title" content={`${title} | Omar Olmos`} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
-
-    <ClientRouter />
-    <link rel="icon" href="/favicon.svg" />
-    <title>{title} | Omar Olmos</title>
+    <BaseHead
+      title={`${title} | Omar Olmos`}
+      description={description}
+      ogType={isIndex ? "website" : "article"}
+    />
   </head>
   <body id="top" class="wiki-page">
     <div class="reading-progress-bar" id="reading-progress" aria-hidden="true"></div>
@@ -128,8 +88,22 @@ const ogImageUrl = new URL("/og-image.png", Astro.site ?? "https://www.omarolmos
           ← Home
         </a>
       </div>
+
+      {!isIndex && (readingMinutes || tags.length > 0) && (
+        <div class="wiki-meta" aria-label="Article metadata">
+          {readingMinutes && <span class="wiki-reading-time">{readingMinutes} min read</span>}
+          {tags.length > 0 && (
+            <div class="tag-list">
+              {tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {!isIndex && <TableOfContents headings={headings} />}
-      <article class="wiki-content">
+      <article class="wiki-content" data-pagefind-body>
         <slot />
       </article>
 
@@ -154,7 +128,7 @@ const ogImageUrl = new URL("/og-image.png", Astro.site ?? "https://www.omarolmos
 
       <footer class="wiki-footer">
         <span>Omar Olmos · 2026</span>
-        <div style="display: flex; gap: 20px; align-items: center;">
+        <div class="wiki-footer-links">
           <button type="button" class="flappy-trigger" data-open-flappy>
             [Flappy Pod]
           </button>

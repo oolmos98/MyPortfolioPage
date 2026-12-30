@@ -1,7 +1,8 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Working principles
 description: Practical habits for technical decisions, production operations, and working with teams.
+order: 7
+tags: ["Architecture", "Operations", "Engineering"]
 ---
 
 # Working principles

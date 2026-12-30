@@ -1,7 +1,12 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Secure delivery
 description: GitLab CI, Snyk, Argo CD GitOps, OIDC identity, and release verification.
+order: 3
+featured: true
+featuredOrder: 3
+featuredTitle: "Pull-based CI/CD & release security"
+featuredSummary: "Running GitLab CI, Snyk scanning, and OIDC federation so pipelines commit signed image digests to Git instead of holding cluster admin credentials."
+tags: ["GitLab CI", "Snyk", "OIDC", "GitOps"]
 ---
 
 # Secure delivery

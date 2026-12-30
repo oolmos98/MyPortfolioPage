@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from "astro:content";
+import WikiLayout from "../../layouts/WikiLayout.astro";
+
+export async function getStaticPaths() {
+  const entries = (await getCollection("wiki")).sort((a, b) => a.data.order - b.data.order);
+
+  return entries.map((entry, index) => {
+    const prev = index > 0 ? entries[index - 1] : null;
+    const next = index < entries.length - 1 ? entries[index + 1] : null;
+    const slug = entry.id.replace(/\.md$/, "");
+
+    return {
+      params: { slug },
+      props: {
+        entry,
+        prevArticle: prev
+          ? {
+              title: prev.data.title,
+              href: `/wiki/${prev.id.replace(/\.md$/, "")}/`,
+            }
+          : null,
+        nextArticle: next
+          ? {
+              title: next.data.title,
+              href: `/wiki/${next.id.replace(/\.md$/, "")}/`,
+            }
+          : null,
+      },
+    };
+  });
+}
+
+const { entry, prevArticle, nextArticle } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const words = entry.body?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+const readingMinutes = Math.max(1, Math.ceil(words / 220));
+---
+
+<WikiLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  headings={headings}
+  prevArticle={prevArticle}
+  nextArticle={nextArticle}
+  tags={entry.data.tags}
+  readingMinutes={readingMinutes}
+>
+  <Content />
+</WikiLayout>

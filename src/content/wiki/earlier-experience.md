@@ -1,7 +1,8 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Earlier experience
 description: Mobile development, SQL Server, legacy Java stacks, and cloud infrastructure from earlier in my career.
+order: 5
+tags: ["Flutter", "SwiftUI", "SQL Server", "Terraform"]
 ---
 
 # Earlier experience

@@ -1,0 +1,112 @@
+---
+interface SkillGroup {
+  label: string;
+  skills: string[];
+}
+
+const skillGroups: SkillGroup[] = [
+  {
+    label: "Services & Data",
+    skills: ["Java", "Spring Boot", "GraphQL", "REST APIs", "Aurora PostgreSQL", "React"],
+  },
+  {
+    label: "Platform & Runtime",
+    skills: ["AWS", "ROSA (OpenShift)", "Kubernetes", "Argo CD", "Terraform"],
+  },
+  {
+    label: "Delivery & Security",
+    skills: ["GitLab CI", "Snyk", "Entra ID / OIDC", "Container Signing"],
+  },
+  {
+    label: "Observability & Ops",
+    skills: ["Dynatrace", "OpenTelemetry", "Slack", "Jira", "Confluence"],
+  },
+  {
+    label: "Earlier Stack",
+    skills: [
+      "SQL Server",
+      "Flutter",
+      "SwiftUI",
+      "WeChat Mini Programs",
+      "Java JSP",
+      "Azure DevOps",
+      "AWS S3",
+      "Bruno / Insomnia",
+    ],
+  },
+];
+---
+
+<div class="skill-groups" aria-label="Technical skills">
+  {skillGroups.map((group) => (
+    <div class="skill-group">
+      <span class="skill-label">{group.label}</span>
+      <div class="skill-list">
+        {group.skills.map((skill) => (
+          <span class="skill-pill">{skill}</span>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .skill-groups {
+    display: flex;
+    flex-direction: column;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .skill-group {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    padding-block: 20px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .skill-label {
+    display: block;
+    font: 500 12px var(--mono);
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .skill-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .skill-pill {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 4px 9px;
+    font: 11.5px var(--mono);
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .skill-group {
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .skill-group {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding-block: 16px;
+    }
+
+    .skill-pill {
+      font-size: 11.5px;
+      padding: 4px 8px;
+    }
+  }
+</style>

@@ -1,7 +1,12 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Observability and collaboration
 description: Dynatrace, Slack, Jira, and Confluence workflows for debugging production systems and running incidents.
+order: 4
+featured: true
+featuredOrder: 4
+featuredTitle: "Observability & incident handoffs"
+featuredSummary: "Connecting Dynatrace distributed traces to Slack triage, Jira follow-ups, and Confluence runbooks when things break in production."
+tags: ["Dynatrace", "SRE", "Slack", "Confluence"]
 ---
 
 # Observability and collaboration

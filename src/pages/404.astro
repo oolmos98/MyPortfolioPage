@@ -1,5 +1,5 @@
 ---
-import { ClientRouter } from "astro:transitions";
+import BaseHead from "../components/BaseHead.astro";
 import SearchModal from "../components/SearchModal.astro";
 import FlappyPodModal from "../components/FlappyPodModal.astro";
 import BackToTop from "../components/BackToTop.astro";
@@ -8,13 +8,11 @@ import "../styles/global.css";
 
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Page not found | Omar Olmos" />
-    <meta name="robots" content="noindex, nofollow" />
-    <ClientRouter />
-    <link rel="icon" href="/favicon.svg" />
-    <title>404: Not Found | Omar Olmos</title>
+    <BaseHead
+      title="404: Not Found | Omar Olmos"
+      description="Page not found | Omar Olmos"
+      noindex
+    />
   </head>
   <body>
     <a href="#main-content" class="skip-link">
@@ -48,15 +46,10 @@ import "../styles/global.css";
         <a href="/" class="button button-primary">
           Return home <span aria-hidden="true">→</span>
         </a>
-        <a href="/wiki/" class="button" style="border: 1px solid var(--ink);">
+        <a href="/wiki/" class="button button-outline">
           Browse Wiki <span aria-hidden="true">↗</span>
         </a>
-        <button
-          type="button"
-          class="button"
-          style="border: 1px solid var(--ink); background: transparent; cursor: pointer;"
-          data-open-flappy
-        >
+        <button type="button" class="button button-outline" data-open-flappy>
           Play Flappy Pod <span aria-hidden="true">▸</span>
         </button>
         <button type="button" class="search-trigger" aria-label="Open search">
@@ -70,3 +63,65 @@ import "../styles/global.css";
     <BackToTop />
   </body>
 </html>
+
+<style>
+  .not-found-section {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 60px 100px;
+  }
+
+  .not-found-code {
+    font: 700 clamp(64px, 14vw, 150px) var(--mono);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+    margin-block-end: 24px;
+  }
+
+  .not-found-code span {
+    color: var(--accent-green);
+  }
+
+  .not-found-title {
+    font-size: clamp(28px, 5vw, 56px);
+    margin: 0 0 20px;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+  }
+
+  .not-found-text {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    line-height: 1.6;
+    margin-block-end: 35px;
+  }
+
+  .not-found-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .not-found-section {
+      padding-block: 40px 70px;
+    }
+
+    .not-found-actions {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+
+    .not-found-actions :is(.button, .search-trigger) {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>

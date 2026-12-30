@@ -1,7 +1,12 @@
 ---
-layout: ../../layouts/WikiLayout.astro
 title: Spring Boot on ROSA
 description: Running Java Spring Boot services reliably on Red Hat OpenShift Service on AWS (ROSA) with Argo CD.
+order: 1
+featured: true
+featuredOrder: 1
+featuredTitle: "Spring Boot on ROSA"
+featuredSummary: "How I configure JVM memory bounds, separate liveness and readiness probes, size HikariCP pools, and handle zero-downtime rolling updates on OpenShift."
+tags: ["Java", "Spring Boot", "ROSA", "Argo CD"]
 ---
 
 # Spring Boot on ROSA

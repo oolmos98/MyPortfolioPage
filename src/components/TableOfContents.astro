@@ -76,3 +76,90 @@ const h2s = (headings ?? []).filter((h: Heading) => h.depth === 2);
   document.addEventListener("astro:page-load", initTocScrollSpy);
   initTocScrollSpy();
 </script>
+
+<style>
+  .wiki-toc {
+    margin: 0 0 36px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  .wiki-toc summary.toc-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+    font: 11px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-green);
+    user-select: none;
+  }
+
+  .wiki-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .wiki-toc .toc-toggle-icon {
+    font-size: 12px;
+    transition: transform 0.2s ease;
+    display: inline-block;
+  }
+
+  .wiki-toc[open] .toc-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .wiki-toc[open] .toc-list {
+    margin-block-start: 14px;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toc-link {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.15s ease;
+  }
+
+  .toc-link:hover {
+    color: var(--ink);
+  }
+
+  .toc-link.is-active {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .toc-link.is-active::before {
+    content: "→";
+    color: var(--accent-green);
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 640px) {
+    .wiki-toc {
+      margin: 0 0 28px;
+      padding: 14px 16px;
+    }
+
+    .toc-link {
+      font-size: 13.5px;
+    }
+  }
+</style>

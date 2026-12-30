@@ -1,6 +1,7 @@
 {
   "homepage": "https://www.omarolmos.com",
   "name": "myportfolio",
+  "type": "module",
   "version": "2.1.0",
   "private": true,
   "dependencies": {
@@ -12,12 +13,16 @@
     "start": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "format": "prettier --write \"src/**/*.{astro,ts,js,css,md}\" \"astro.config.mjs\" \"package.json\"",
-    "format:check": "prettier --check \"src/**/*.{astro,ts,js,css,md}\" \"astro.config.mjs\" \"package.json\"",
+    "deploy": "npm run build && cf deploy ./dist",
+    "deploy:dry-run": "npm run build && cf deploy ./dist --dry-run",
+    "preview:cf": "npm run build && cf previews deploy ./dist",
+    "format": "prettier --write \"src/**/*.{astro,ts,js,css,md}\" \"astro.config.mjs\" \"cloudflare.config.ts\" \"package.json\"",
+    "format:check": "prettier --check \"src/**/*.{astro,ts,js,css,md}\" \"astro.config.mjs\" \"cloudflare.config.ts\" \"package.json\"",
     "test": "astro check"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "cf": "^1.4.0",
     "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

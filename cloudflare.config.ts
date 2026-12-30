@@ -6,6 +6,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-30",
     workersDev: true,
     previewUrls: true,
+    domains: ["www.omarolmos.com", "omarolmos.com"],
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
@@ -16,7 +17,5 @@ export default defineConfig({
         enabled: true,
       },
     },
-    // Enable after staging passes on *.workers.dev and legacy GitHub Pages DNS records are removed:
-    // domains: ["www.omarolmos.com", "omarolmos.com"],
   },
 });
